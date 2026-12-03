@@ -5,4 +5,5 @@ Import every model here so that:
    into individual files.
 """
 
+from app.models.patient_profile import PatientProfile  # noqa: F401
 from app.models.user import User, UserRole  # noqa: F401

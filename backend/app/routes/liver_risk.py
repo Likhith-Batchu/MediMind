@@ -9,7 +9,26 @@ from app.schemas.liver_risk import LiverRiskRequest
 
 router = APIRouter(prefix="/ai", tags=["AI - Experimental"])
 
-MODEL_PATH = Path("/app/ai_models/random_forest.joblib")
+_MODEL_FILENAME = "random_forest.joblib"
+_MODEL_CANDIDATES = (
+    # Docker compose mounts ../ai/liver_risk/models at /app/ai_models
+    Path("/app/ai_models") / _MODEL_FILENAME,
+    # Local backend/ai_models fallback
+    Path(__file__).resolve().parents[2] / "ai_models" / _MODEL_FILENAME,
+    # Monorepo source location when running directly on host or in CI
+    Path(__file__).resolve().parents[3] / "ai" / "liver_risk" / "models" / _MODEL_FILENAME,
+)
+
+
+def _resolve_model_path() -> Path:
+    """Resolve the model artifact path across Docker and local environments."""
+    for candidate in _MODEL_CANDIDATES:
+        if candidate.exists():
+            return candidate
+    return _MODEL_CANDIDATES[-1]
+
+
+MODEL_PATH = _resolve_model_path()
 
 
 @router.post("/liver-risk")
